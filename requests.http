@@ -1,0 +1,185 @@
+### Persian Payroll API — Test Requests
+### Use with VS Code REST Client or JetBrains HTTP Client
+
+@baseUrl = http://localhost:5000/api/payroll
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 1. Monthly Payroll — full employee payroll for Farvardin 1403
+#    Covers: GetSchedule, GetDaySummary, OvertimeHours, EffectiveHours,
+#            CountWorkdays, CountNonWorkingDays, GetHolidays(year,month),
+#            MonthName, MonthNameEn
+# ─────────────────────────────────────────────────────────────────────────────
+POST {{baseUrl}}/monthly
+Content-Type: application/json
+
+{
+  "employeeId": 1,
+  "fullName": "علی رضایی",
+  "jalaliYear": 1403,
+  "jalaliMonth": 1,
+  "hourlyRate": 150000,
+  "attendance": [
+    { "date": "2024-03-20", "hoursWorked": 0 },
+    { "date": "2024-03-21", "hoursWorked": 0 },
+    { "date": "2024-03-22", "hoursWorked": 0 },
+    { "date": "2024-03-23", "hoursWorked": 0 },
+    { "date": "2024-03-24", "hoursWorked": 0 },
+    { "date": "2024-03-25", "hoursWorked": 8 },
+    { "date": "2024-03-26", "hoursWorked": 10 },
+    { "date": "2024-03-27", "hoursWorked": 8 },
+    { "date": "2024-03-28", "hoursWorked": 9 },
+    { "date": "2024-03-30", "hoursWorked": 0 },
+    { "date": "2024-03-31", "hoursWorked": 0 },
+    { "date": "2024-04-01", "hoursWorked": 0 },
+    { "date": "2024-04-02", "hoursWorked": 8 },
+    { "date": "2024-04-03", "hoursWorked": 8 },
+    { "date": "2024-04-04", "hoursWorked": 8 },
+    { "date": "2024-04-06", "hoursWorked": 8 },
+    { "date": "2024-04-07", "hoursWorked": 8 },
+    { "date": "2024-04-08", "hoursWorked": 8 },
+    { "date": "2024-04-09", "hoursWorked": 10 },
+    { "date": "2024-04-10", "hoursWorked": 8 },
+    { "date": "2024-04-13", "hoursWorked": 8 },
+    { "date": "2024-04-14", "hoursWorked": 8 },
+    { "date": "2024-04-15", "hoursWorked": 8 },
+    { "date": "2024-04-16", "hoursWorked": 8 },
+    { "date": "2024-04-17", "hoursWorked": 8 },
+    { "date": "2024-04-18", "hoursWorked": 6 },
+    { "date": "2024-04-20", "hoursWorked": 8 }
+  ]
+}
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 2. Monthly Payroll — Shahrivar 1403 with holiday overtime
+#    Employee worked on a public holiday (gets full OT rate)
+# ─────────────────────────────────────────────────────────────────────────────
+POST {{baseUrl}}/monthly
+Content-Type: application/json
+
+{
+  "employeeId": 2,
+  "fullName": "سارا محمدی",
+  "jalaliYear": 1403,
+  "jalaliMonth": 6,
+  "hourlyRate": 200000,
+  "attendance": [
+    { "date": "2024-08-22", "hoursWorked": 8 },
+    { "date": "2024-08-25", "hoursWorked": 8 },
+    { "date": "2024-08-26", "hoursWorked": 8 },
+    { "date": "2024-08-27", "hoursWorked": 8 },
+    { "date": "2024-08-28", "hoursWorked": 10 },
+    { "date": "2024-08-29", "hoursWorked": 8 },
+    { "date": "2024-09-01", "hoursWorked": 8 },
+    { "date": "2024-09-02", "hoursWorked": 8 },
+    { "date": "2024-09-03", "hoursWorked": 8 },
+    { "date": "2024-09-04", "hoursWorked": 8 },
+    { "date": "2024-09-05", "hoursWorked": 8 },
+    { "date": "2024-09-07", "hoursWorked": 6 }
+  ]
+}
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 3. Get Day Info — a regular workday
+#    Covers: IsWorkday, IsPublicHoliday, IsWeekend, HolidayName,
+#            DailyWorkHours, WorkStartTime, WorkEndTime, ToShamsi, DayName
+# ─────────────────────────────────────────────────────────────────────────────
+GET {{baseUrl}}/day?date=2024-05-06
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 4. Get Day Info — Nowruz (public holiday)
+# ─────────────────────────────────────────────────────────────────────────────
+GET {{baseUrl}}/day?date=2024-03-20
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 5. Get Day Info — a Friday (weekend)
+# ─────────────────────────────────────────────────────────────────────────────
+GET {{baseUrl}}/day?date=2024-04-05
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 6. Workday count — Nowruz week
+#    Covers: CountWorkdays(from, to)
+# ─────────────────────────────────────────────────────────────────────────────
+GET {{baseUrl}}/workdays?from=2024-03-20&to=2024-03-31
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 7. Workday count — a regular work month
+# ─────────────────────────────────────────────────────────────────────────────
+GET {{baseUrl}}/workdays?from=2024-05-01&to=2024-05-31
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 8. Next public holiday from today
+#    Covers: NextPublicHoliday
+# ─────────────────────────────────────────────────────────────────────────────
+GET {{baseUrl}}/next-holiday
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 9. Next public holiday from a specific date (before Nowruz)
+# ─────────────────────────────────────────────────────────────────────────────
+GET {{baseUrl}}/next-holiday?from=2024-03-18
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 10. Previous public holiday
+#     Covers: PreviousPublicHoliday
+# ─────────────────────────────────────────────────────────────────────────────
+GET {{baseUrl}}/previous-holiday?from=2024-04-10
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 11. Full year summary — 1403
+#     Covers: IsLeapYear, CountWorkdays(year), CountNonWorkingDays(year),
+#             CountPublicHolidays(year), TotalWorkHours(year),
+#             CountWorkdays(year,month) x12, TotalWorkHours(year,month) x12,
+#             MonthName, MonthNameEn, DaysInMonth, YearRange
+# ─────────────────────────────────────────────────────────────────────────────
+GET {{baseUrl}}/year-summary/1403
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 12. Full year summary — 1402 (non-leap)
+# ─────────────────────────────────────────────────────────────────────────────
+GET {{baseUrl}}/year-summary/1402
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 13. All holidays in 1403
+#     Covers: GetHolidays(year)
+# ─────────────────────────────────────────────────────────────────────────────
+GET {{baseUrl}}/holidays/1403
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 14. Holidays in Farvardin 1403 only
+#     Covers: GetHolidays(year, month)
+# ─────────────────────────────────────────────────────────────────────────────
+GET {{baseUrl}}/holidays/1403?jalaliMonth=1
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 15. Holidays in Bahman (Revolution Day month)
+# ─────────────────────────────────────────────────────────────────────────────
+GET {{baseUrl}}/holidays/1403?jalaliMonth=11
+
+###
